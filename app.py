@@ -290,7 +290,8 @@ def create_app(
 
     @app.after_request
     def _log_request_summary(response):
-        secure_cookie = is_production_environment()
+        is_https = request.is_secure or request.headers.get("X-Forwarded-Proto", "").lower() == "https"
+        secure_cookie = is_production_environment() and is_https
         new_cookie_sid = getattr(g, "new_cookie_sid", None)
         if new_cookie_sid:
             response.set_cookie(
@@ -386,11 +387,12 @@ def create_app(
         serializer = URLSafeTimedSerializer(_get_signing_secret(), salt="gootwork-demo-auth")
         token = serializer.dumps({"authorized": True})
         resp = jsonify({"success": True, "authenticated": True})
+        is_https = request.is_secure or request.headers.get("X-Forwarded-Proto", "").lower() == "https"
         resp.set_cookie(
             DEMO_AUTH_COOKIE_NAME,
             token,
             httponly=True,
-            secure=is_production_environment(),
+            secure=is_production_environment() and is_https,
             samesite="Lax",
             max_age=86400,
             path="/",
