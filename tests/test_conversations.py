@@ -13,7 +13,7 @@ from services.conversation_service import (
 
 class ConversationServiceTests(unittest.TestCase):
     def test_isolation_across_sessions_and_agents(self) -> None:
-        svc = ConversationService()
+        svc = ConversationService(use_db=False)
         c_people = svc.create_conversation("people", "sess-a")
         svc.acquire_processing(c_people)
         svc.release_processing(
@@ -37,7 +37,7 @@ class ConversationServiceTests(unittest.TestCase):
         self.assertEqual(loaded.last_response_id, "resp_1")
 
     def test_name_update_and_new_conversation_isolation(self) -> None:
-        svc = ConversationService()
+        svc = ConversationService(use_db=False)
         c1 = svc.create_conversation("people", "sess-a")
         svc.acquire_processing(c1)
         svc.release_processing(c1, user_name="Adriel", last_response_id="r1")
@@ -51,7 +51,7 @@ class ConversationServiceTests(unittest.TestCase):
         self.assertIsNone(c2.last_response_id)
 
     def test_concurrency_lock(self) -> None:
-        svc = ConversationService()
+        svc = ConversationService(use_db=False)
         c = svc.create_conversation("support", "sess-a")
         svc.acquire_processing(c)
         with self.assertRaises(ConversationBusyError):

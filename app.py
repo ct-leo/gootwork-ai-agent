@@ -231,7 +231,13 @@ _RUNTIME_SECRET_KEY = secrets.token_hex(32)
 def _get_signing_secret() -> str:
     load_dotenv()
     configured = os.getenv("FLASK_SECRET_KEY", "").strip()
-    return configured or _RUNTIME_SECRET_KEY
+    if configured:
+        return configured
+    if is_production_environment() and _get_demo_access_code():
+        raise AuthConfigurationError(
+            "FLASK_SECRET_KEY es obligatoria en producción cuando DEMO_ACCESS_CODE está activo."
+        )
+    return _RUNTIME_SECRET_KEY
 
 
 def _get_demo_access_code() -> str:

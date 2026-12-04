@@ -10,7 +10,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from services.db_service import ensure_schema, execute_query, get_connection
+from services.db_service import (
+    ensure_schema,
+    execute_query,
+    get_connection,
+    get_database_backend,
+)
 
 
 class ConversationError(Exception):
@@ -70,7 +75,8 @@ class ConversationService:
     def _ensure_ready(self) -> None:
         if not self.use_db or self._schema_ready:
             return
-        ensure_schema(db_path=self.db_path)
+        if self.db_path is not None or get_database_backend() == "sqlite":
+            ensure_schema(db_path=self.db_path)
         self._schema_ready = True
 
     def _purge_expired_locked(self, now: float) -> None:
